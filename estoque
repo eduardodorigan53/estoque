@@ -1,0 +1,282 @@
+<html>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Estoque Pro</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#0f0f0f;
+color:white;
+margin:0;
+}
+
+header{
+background:#000;
+padding:20px;
+text-align:center;
+font-size:24px;
+border-bottom:2px solid white;
+}
+
+.container{
+width:90%;
+margin:auto;
+margin-top:25px;
+}
+
+.card{
+background:#1b1b1b;
+padding:20px;
+border-radius:10px;
+margin-bottom:20px;
+border:1px solid #333;
+}
+
+input,select{
+padding:10px;
+margin:5px;
+border-radius:5px;
+border:1px solid #444;
+background:#000;
+color:white;
+}
+
+button{
+padding:8px 12px;
+border:none;
+border-radius:5px;
+cursor:pointer;
+background:white;
+color:black;
+font-weight:bold;
+}
+
+button:hover{
+opacity:0.8;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+}
+
+th,td{
+padding:10px;
+border-bottom:1px solid #444;
+text-align:center;
+}
+
+th{
+background:#000;
+}
+
+.baixo{
+color:#ff4d4d;
+font-weight:bold;
+}
+
+.total{
+font-size:18px;
+margin-top:10px;
+font-weight:bold;
+}
+
+@media (max-width:700px){
+
+table{
+font-size:12px;
+}
+
+input{
+width:90%;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+Sistema de Estoque PRO
+</header>
+
+<div class="container">
+
+<div class="card">
+
+<h2>Adicionar Produto</h2>
+
+<input type="text" id="produto" placeholder="Produto">
+
+<select id="categoria">
+<option>Eletrônicos</option>
+<option>Roupas</option>
+<option>Alimentos</option>
+<option>Outros</option>
+</select>
+
+<input type="number" id="quantidade" placeholder="Quantidade">
+<input type="number" id="preco" placeholder="Preço">
+
+<button onclick="adicionar()">Adicionar</button>
+
+</div>
+
+<div class="card">
+
+<h2>Pesquisar</h2>
+
+<input type="text" id="buscar" placeholder="Pesquisar..." onkeyup="atualizar()">
+
+</div>
+
+<div class="card">
+
+<h2>Estoque</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>Produto</th>
+<th>Categoria</th>
+<th>Quantidade</th>
+<th>Preço</th>
+<th>Status</th>
+<th>Ações</th>
+</tr>
+</thead>
+
+<tbody id="tabela"></tbody>
+
+</table>
+
+<div class="total" id="total"></div>
+
+</div>
+
+</div>
+
+<script>
+
+let estoque = JSON.parse(localStorage.getItem("estoque")) || []
+
+function salvar(){
+localStorage.setItem("estoque",JSON.stringify(estoque))
+}
+
+function adicionar(){
+
+let produto = document.getElementById("produto").value
+let categoria = document.getElementById("categoria").value
+let quantidade = parseInt(document.getElementById("quantidade").value)
+let preco = parseFloat(document.getElementById("preco").value)
+
+if(!produto || !quantidade){
+alert("Preencha os dados")
+return
+}
+
+estoque.push({produto,categoria,quantidade,preco})
+
+salvar()
+atualizar()
+
+produto.value=""
+}
+
+function tirarUm(index){
+
+if(estoque[index].quantidade>1){
+estoque[index].quantidade--
+}else{
+estoque.splice(index,1)
+}
+
+salvar()
+atualizar()
+
+}
+
+function remover(index){
+
+estoque.splice(index,1)
+
+salvar()
+atualizar()
+
+}
+
+function editar(index){
+
+let novaQuantidade = prompt("Nova quantidade:")
+
+if(novaQuantidade){
+estoque[index].quantidade = parseInt(novaQuantidade)
+}
+
+salvar()
+atualizar()
+
+}
+
+function atualizar(){
+
+let tabela = document.getElementById("tabela")
+let busca = document.getElementById("buscar").value.toLowerCase()
+
+tabela.innerHTML=""
+
+let totalItens=0
+let valorTotal=0
+
+estoque.forEach((item,index)=>{
+
+if(item.produto.toLowerCase().includes(busca)){
+
+let status = item.quantidade <= 3 ? "<span class='baixo'>ESTOQUE BAIXO</span>" : "OK"
+
+let linha=`
+<tr>
+<td>${item.produto}</td>
+<td>${item.categoria}</td>
+<td>${item.quantidade}</td>
+<td>R$ ${item.preco}</td>
+<td>${status}</td>
+<td>
+<button onclick="tirarUm(${index})">-1</button>
+<button onclick="editar(${index})">Editar</button>
+<button onclick="remover(${index})">Excluir</button>
+</td>
+</tr>
+`
+
+tabela.innerHTML += linha
+
+}
+
+totalItens += item.quantidade
+valorTotal += item.quantidade * item.preco
+
+})
+
+document.getElementById("total").innerText =
+"Total de itens: "+totalItens+" | Valor total do estoque: R$ "+valorTotal.toFixed(2)
+
+}
+
+atualizar()
+
+</script>
+
+</body>
+</html>
+```
